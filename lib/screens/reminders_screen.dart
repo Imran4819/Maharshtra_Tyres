@@ -6,6 +6,7 @@ import 'package:maharashtra_tyres/services/invoice_service.dart';
 import 'package:maharashtra_tyres/services/inventory_service.dart';
 import 'package:maharashtra_tyres/services/reminder_notification_service.dart';
 import 'package:maharashtra_tyres/services/push_notification_service.dart';
+import 'package:maharashtra_tyres/services/notification_service.dart';
 import 'package:maharashtra_tyres/widgets/custom_snackbar.dart';
 import 'package:maharashtra_tyres/widgets/reminder_notification_popup.dart';
 import 'package:maharashtra_tyres/widgets/app_navigation.dart';
@@ -25,6 +26,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
   bool _isLoading = false;
   bool _notificationsEnabled = false;
   bool _updatingNotificationSetting = false;
+  bool _sendingTestNotification = false;
   String _selectedCategory = 'All';
   String _searchQuery = '';
   bool _checkedNotificationRoute = false;
@@ -165,6 +167,51 @@ class _RemindersScreenState extends State<RemindersScreen> {
                   child: Text(_notificationsEnabled ? 'Turn off' : 'Enable'),
                 ),
         ],
+      ),
+    );
+  }
+
+  Future<void> _sendTestNotification() async {
+    if (_sendingTestNotification) return;
+    setState(() => _sendingTestNotification = true);
+
+    try {
+      await NotificationService.sendTestNotification();
+      if (mounted) {
+        showAppSnackBar(
+          context,
+          'Test notification sent successfully.',
+          type: SnackBarType.success,
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        showAppSnackBar(
+          context,
+          error.toString().replaceFirst('Exception: ', ''),
+          type: SnackBarType.error,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _sendingTestNotification = false);
+    }
+  }
+
+  Widget _buildSendTestNotificationButton() {
+    return SizedBox(
+      width: double.infinity,
+      child: OutlinedButton.icon(
+        onPressed: _sendingTestNotification ? null : _sendTestNotification,
+        icon: _sendingTestNotification
+            ? const SizedBox(
+                width: 16,
+                height: 16,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : const Icon(Icons.send_rounded, size: 18),
+        label: Text(
+          _sendingTestNotification ? 'Sending notification...' : 'Send notification',
+        ),
       ),
     );
   }
@@ -658,6 +705,8 @@ class _RemindersScreenState extends State<RemindersScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           _buildNotificationControlCard(),
+                          const SizedBox(height: 8),
+                          _buildSendTestNotificationButton(),
                           const SizedBox(height: 16),
                           _buildMetricsGrid(),
                           const SizedBox(height: 20),

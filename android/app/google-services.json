@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "816983571879",
+    "project_id": "business-management-a75ec",
+    "storage_bucket": "business-management-a75ec.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:816983571879:android:ed78c7bdf6aaded38b0a82",
+        "android_client_info": {
+          "package_name": "com.maharashtratyres"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA10fd2oYhdYoixmmLIn0VoTd3aaQqfidc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:816983571879:android:4980b53663b3be598b0a82",
+        "android_client_info": {
+          "package_name": "com.maharashtratyres.maharashtra_tyres"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA10fd2oYhdYoixmmLIn0VoTd3aaQqfidc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -8,6 +8,7 @@ import 'package:maharashtra_tyres/services/auth_service.dart';
 import 'package:maharashtra_tyres/services/push_token_service.dart';
 import 'package:maharashtra_tyres/services/reminder_notification_service.dart';
 import 'package:maharashtra_tyres/widgets/app_navigation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class PushNotificationService {
   PushNotificationService._();
@@ -20,6 +21,8 @@ class PushNotificationService {
   Future<bool>? _initializing;
   Map<String, dynamic>? _initialMessageData;
   bool _initialized = false;
+  static const String _loginPermissionPromptedKey =
+      'notification_login_permission_prompted';
 
   Future<bool> initialize() async {
     if (_initialized) return true;
@@ -104,6 +107,86 @@ class PushNotificationService {
       debugPrint('Push token registration failed: $error');
       return false;
     }
+  }
+
+  /// Prompts once after a successful login if notifications have not been
+  /// enabled yet. Declining does not prevent login; the user can enable them
+  /// later from Settings.
+  Future<void> requestPermissionAfterLogin({
+    required BuildContext context,
+  }) async {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      if (await ReminderNotificationService.instance.isEnabled()) {
+        unawaited(registerIfEnabled());
+        return;
+      }
+      if (preferences.getBool(_loginPermissionPromptedKey) == true) return;
+
+      // Record the attempt even when declined so a denied permission is not
+      // repeatedly requested on every login.
+      await preferences.setBool(_loginPermissionPromptedKey, true);
+      final enabled = await _askForNotificationPermission(context);
+      if (enabled) unawaited(requestPermissionAndRegister());
+    } catch (error) {
+      // A notification setup problem must not block a successful login.
+      debugPrint('Notification permission prompt after login failed: $error');
+    }
+  }
+
+  Future<bool> _askForNotificationPermission(BuildContext context) async {
+    if (!context.mounted) return false;
+    final result = await showModalBottomSheet<bool>(
+      context: context,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (sheetContext) => Padding(
+        padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Enable notifications?',
+              style: Theme.of(sheetContext).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Allow notifications to receive reminders and important updates.',
+              style: Theme.of(sheetContext).textTheme.bodyMedium,
+            ),
+            const SizedBox(height: 20),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  onPressed: () => Navigator.of(sheetContext).pop(false),
+                  child: const Text('Not now'),
+                ),
+                const SizedBox(width: 8),
+                FilledButton(
+                  onPressed: () async {
+                    // Start the platform permission request from this click.
+                    var enabled = false;
+                    try {
+                      enabled = await ReminderNotificationService.instance
+                          .setEnabled(true);
+                    } catch (error) {
+                      debugPrint('Notification permission request failed: $error');
+                    }
+                    if (sheetContext.mounted) {
+                      Navigator.of(sheetContext).pop(enabled);
+                    }
+                  },
+                  child: const Text('Enable'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+    return result == true;
   }
 
   Future<void> _registerRefreshedToken(String token) async {

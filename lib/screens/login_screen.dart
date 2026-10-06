@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:maharashtra_tyres/services/auth_service.dart';
 import 'package:maharashtra_tyres/services/push_notification_service.dart';
@@ -85,12 +83,16 @@ class _LoginScreenState extends State<LoginScreen> {
     );
 
     if (!mounted) return;
-    setState(() => _isLoading = false);
 
     if (error == null) {
-      unawaited(PushNotificationService.instance.registerIfEnabled());
+      await PushNotificationService.instance.requestPermissionAfterLogin(
+        context: context,
+      );
+      if (!mounted) return;
+      setState(() => _isLoading = false);
       Navigator.pushReplacementNamed(context, '/dashboard');
     } else {
+      setState(() => _isLoading = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(error),

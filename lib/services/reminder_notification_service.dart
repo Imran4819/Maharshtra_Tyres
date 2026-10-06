@@ -123,7 +123,10 @@ class ReminderNotificationService {
   }
 
   Future<bool> _requestPermission() async {
-    if (!_initialized) return false;
+    if (!_initialized) {
+      debugPrint("Reminder notification plugin is not initialized.");
+      return false;
+    }
 
     if (kIsWeb) {
       if (!WebFlutterLocalNotificationsPlugin.isSupported) return false;
@@ -140,7 +143,18 @@ class ReminderNotificationService {
     final androidPlugin = _plugin.resolvePlatformSpecificImplementation<
         AndroidFlutterLocalNotificationsPlugin>();
     if (androidPlugin != null) {
-      return await androidPlugin.requestNotificationsPermission() ?? true;
+      final enabledBeforeRequest = await androidPlugin.areNotificationsEnabled();
+      if (enabledBeforeRequest == true) {
+        debugPrint("Android notifications are already enabled.");
+        return true;
+      }
+
+      final permissionGranted = await androidPlugin.requestNotificationsPermission();
+      final enabledAfterRequest = await androidPlugin.areNotificationsEnabled();
+      debugPrint(
+        "Android notification permission: request=$permissionGranted, enabled=$enabledAfterRequest",
+      );
+      return permissionGranted == true || enabledAfterRequest == true;
     }
 
     final iosPlugin =

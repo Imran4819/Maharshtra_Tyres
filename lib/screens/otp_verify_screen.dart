@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:maharashtra_tyres/theme/app_theme.dart';
 import 'package:maharashtra_tyres/services/language_service.dart';
+import 'package:maharashtra_tyres/services/push_notification_service.dart';
 import 'package:maharashtra_tyres/widgets/otp_input_box.dart';
 import 'package:maharashtra_tyres/widgets/custom_snackbar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -34,6 +35,10 @@ class _OtpVerifyScreenState extends State<OtpVerifyScreen> {
     await prefs.setBool('is_logged_in', true);
     await prefs.setString('logged_user_name', 'Tyre Owner');
 
+    if (!mounted) return;
+    await PushNotificationService.instance.requestPermissionAfterLogin(
+      context: context,
+    );
     if (!mounted) return;
     setState(() => _isLoading = false);
 
@@ -147,4 +152,3 @@ class _OtpVerifyScreenState extends State<OtpVerifyScreen> {
     );
   }
 }
-
