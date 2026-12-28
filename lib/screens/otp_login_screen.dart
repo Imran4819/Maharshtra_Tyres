@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:maharashtra_tyres/widgets/auth_desktop_shell.dart';
 import 'package:maharashtra_tyres/theme/app_theme.dart';
 import 'package:maharashtra_tyres/services/language_service.dart';
 
@@ -40,22 +41,35 @@ class _OtpLoginScreenState extends State<OtpLoginScreen> {
     final size = MediaQuery.sizeOf(context);
     final isDesktop = size.width >= 600;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final formCard = _buildFormCard(isDark);
 
-    return Scaffold(
-      backgroundColor: isDark ? AppColors.bgDark : AppColors.bgLight,
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-          onPressed: () => Navigator.pop(context),
+    return AuthDesktopShell(
+      desktopForm: formCard,
+      onBack: () => Navigator.pop(context),
+      mobileBuilder: (context) => Scaffold(
+        backgroundColor: isDark ? AppColors.bgDark : AppColors.bgLight,
+        appBar: AppBar(
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+            onPressed: () => Navigator.pop(context),
+          ),
+          title: Text(LanguageService.tr('login_with_otp')),
         ),
-        title: Text(LanguageService.tr('login_with_otp')),
+        body: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: isDesktop ? 480 : 440),
+              child: formCard,
+            ),
+          ),
+        ),
       ),
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: isDesktop ? 480 : 440),
-            child: Container(
+    );
+  }
+
+  Widget _buildFormCard(bool isDark) {
+    return Container(
               padding: const EdgeInsets.all(28),
               decoration: BoxDecoration(
                 color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
@@ -136,10 +150,6 @@ class _OtpLoginScreenState extends State<OtpLoginScreen> {
                   ],
                 ),
               ),
-            ),
-          ),
-        ),
-      ),
-    );
+            );
   }
 }

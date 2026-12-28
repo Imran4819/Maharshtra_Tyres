@@ -55,7 +55,7 @@ class AppNavigationShell extends StatelessWidget {
   final Widget child;
 
   static const double sidebarWidth = 230;
-  static const double desktopBreakpoint = 1024;
+  static const double desktopBreakpoint = 768;
 
   static bool hasPersistentSidebar(BuildContext context) =>
       _NavigationSidebarScope.hasPersistentSidebarInTree(context);
@@ -83,7 +83,7 @@ class AppNavigationShell extends StatelessWidget {
     if (!_authenticatedRoutes.contains(routeName)) {
       return child;
     }
-    if (media.size.width < desktopBreakpoint || routeName != '/dashboard') {
+    if (media.size.width < desktopBreakpoint) {
       return _NavigationSidebarScope(hasPersistentSidebar: false, child: child);
     }
 
@@ -131,12 +131,32 @@ class AppSidebarButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (_NavigationSidebarScope.hasPersistentSidebarInTree(context)) {
-      return const SizedBox.shrink();
-    }
     final routeName =
         ModalRoute.of(context)?.settings.name ?? appCurrentRoute.value;
     final isDashboard = routeName == '/dashboard';
+    final hasSidebar = _NavigationSidebarScope.hasPersistentSidebarInTree(
+      context,
+    );
+    if (hasSidebar && isDashboard) {
+      return const SizedBox(width: 12);
+    }
+    final navigator = appNavigatorKey.currentState;
+    final canPop = navigator?.canPop() ?? false;
+    if (hasSidebar && !canPop) {
+      return const SizedBox(width: 12);
+    }
+    if (hasSidebar &&
+        const {
+          '/customers',
+          '/inventory',
+          '/sales',
+          '/invoices',
+          '/bills',
+          '/reminders',
+          '/settings',
+        }.contains(routeName)) {
+      return const SizedBox(width: 12);
+    }
     return Padding(
       padding: const EdgeInsets.only(right: 12),
       child: Builder(
@@ -258,7 +278,9 @@ class AppSidebarPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final selectedRoute = _sectionForRoute(routeName ?? appCurrentRoute.value);
-    return Container(
+    return Material(
+      type: MaterialType.transparency,
+      child: Container(
       width: isDrawer ? double.infinity : AppNavigationShell.sidebarWidth,
       height: double.infinity,
       decoration: const BoxDecoration(
@@ -410,6 +432,7 @@ class AppSidebarPanel extends StatelessWidget {
           ],
         ),
       ),
+    ),
     );
   }
 }

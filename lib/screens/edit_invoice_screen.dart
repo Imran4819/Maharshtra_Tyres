@@ -195,7 +195,7 @@ class _EditInvoiceScreenState extends State<EditInvoiceScreen> {
                     padding: const EdgeInsets.all(20),
                     child: Center(
                       child: ConstrainedBox(
-                        constraints: BoxConstraints(maxWidth: size.width < 700 ? double.infinity : 680),
+                        constraints: BoxConstraints(maxWidth: size.width < 700 ? double.infinity : 960),
                         child: Form(
                           key: _formKey,
                           child: Column(

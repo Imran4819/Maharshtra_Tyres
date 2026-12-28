@@ -4,7 +4,6 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:maharashtra_tyres/theme/app_theme.dart';
 import 'package:maharashtra_tyres/services/invoice_service.dart';
 import 'package:maharashtra_tyres/services/inventory_service.dart';
-import 'package:maharashtra_tyres/services/reminder_notification_service.dart';
 import 'package:maharashtra_tyres/services/push_notification_service.dart';
 import 'package:maharashtra_tyres/services/notification_service.dart';
 import 'package:maharashtra_tyres/widgets/custom_snackbar.dart';
@@ -61,7 +60,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
   }
 
   Future<void> _loadNotificationPreference() async {
-    final enabled = await ReminderNotificationService.instance.isEnabled();
+    final enabled = await PushNotificationService.instance.isEnabled();
     if (mounted) setState(() => _notificationsEnabled = enabled);
   }
 
@@ -70,7 +69,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
     final wasEnabled = _notificationsEnabled;
     setState(() => _updatingNotificationSetting = true);
 
-    final enabled = await ReminderNotificationService.instance.setEnabled(
+    final enabled = await PushNotificationService.instance.setEnabled(
       !_notificationsEnabled,
     );
     final pushRegistered = enabled
@@ -94,7 +93,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                 : 'Reminder notifications are on, but server push could not be registered.'
           : (wasEnabled
                 ? 'Reminder notifications are off.'
-                : 'Allow notifications in your device or browser settings to receive alerts.'),
+                : 'Notifications are still off. Allow them in Android app settings to receive Firebase messages.'),
       type: enabled ? SnackBarType.success : SnackBarType.info,
     );
   }
@@ -133,7 +132,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Reminder notifications',
+                  'Firebase push notifications',
                   style: TextStyle(
                     color: AppColors.getTextPrimary(context),
                     fontSize: 13,
@@ -143,8 +142,8 @@ class _RemindersScreenState extends State<RemindersScreen> {
                 const SizedBox(height: 3),
                 Text(
                   _notificationsEnabled
-                      ? 'Alerts are enabled for upcoming reminders.'
-                      : 'Get alerts for payment and stock reminders.',
+                      ? 'Firebase alerts are enabled for your account.'
+                      : 'Allow Firebase alerts for payment and stock reminders.',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -341,7 +340,6 @@ class _RemindersScreenState extends State<RemindersScreen> {
   Future<void> _saveReminders() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('saved_reminders_list', jsonEncode(_reminders));
-    await ReminderNotificationService.instance.syncReminders(_reminders);
   }
 
   @override

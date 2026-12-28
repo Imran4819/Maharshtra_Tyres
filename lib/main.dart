@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:maharashtra_tyres/services/reminder_notification_service.dart';
 import 'package:maharashtra_tyres/services/push_notification_service.dart';
 import 'package:maharashtra_tyres/widgets/app_navigation.dart';
 import 'package:maharashtra_tyres/services/language_service.dart';
@@ -30,9 +29,6 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await LanguageService.initLanguage();
   await AppTheme.initTheme();
-  await ReminderNotificationService.instance.initialize(
-    navigatorKey: appNavigatorKey,
-  );
   await PushNotificationService.instance.initialize();
   runApp(const MaharashtraTyresApp());
 }

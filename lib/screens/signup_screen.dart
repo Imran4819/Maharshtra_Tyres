@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:maharashtra_tyres/widgets/auth_desktop_shell.dart';
 import 'package:maharashtra_tyres/theme/app_theme.dart';
 import 'package:maharashtra_tyres/services/language_service.dart';
 import 'package:maharashtra_tyres/services/auth_service.dart';
@@ -67,62 +68,77 @@ class _SignUpScreenState extends State<SignUpScreen> {
     final size = MediaQuery.sizeOf(context);
     final isDesktop = size.width >= 600;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final formCard = _buildFormCard(isDark);
 
-    return Scaffold(
-      backgroundColor: isDark ? AppColors.bgDark : AppColors.bgLight,
-      body: Stack(
-        children: [
-          // Background accent header
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: 220,
-            child: Container(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    Color(0xFF09291B),
-                    Color(0xFF0F5132),
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
-              ),
-              child: SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                  child: Row(
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
-                        onPressed: () => Navigator.pushReplacementNamed(context, '/login'),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        LanguageService.tr('create_account'),
-                        style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
+    return AuthDesktopShell(
+      desktopForm: formCard,
+      onBack: () => Navigator.pushReplacementNamed(context, '/login'),
+      mobileBuilder: (context) => Scaffold(
+        backgroundColor: isDark ? AppColors.bgDark : AppColors.bgLight,
+        body: Stack(
+          children: [
+            // Background accent header
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: 220,
+              child: Container(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      Color(0xFF09291B),
+                      Color(0xFF0F5132),
                     ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
+                ),
+                child: SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                    child: Row(
+                      children: [
+                        IconButton(
+                          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
+                          onPressed: () => Navigator.pushReplacementNamed(context, '/login'),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          LanguageService.tr('create_account'),
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
 
-          Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.only(left: 20, right: 20, top: 100, bottom: 32),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: isDesktop ? 500 : 440,
+            Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.only(left: 20, right: 20, top: 100, bottom: 32),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: isDesktop ? 500 : 440,
+                  ),
+                  child: formCard,
                 ),
-                child: Container(
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFormCard(bool isDark) {
+    return Container(
                   padding: const EdgeInsets.all(28),
                   decoration: BoxDecoration(
                     color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
@@ -311,12 +327,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       ],
                     ),
                   ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
+                );
   }
 }

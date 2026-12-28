@@ -746,7 +746,7 @@ class _AddInvoiceScreenState extends State<AddInvoiceScreen> {
               child: Center(
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
-                    maxWidth: size.width < 600 ? double.infinity : 600,
+                    maxWidth: size.width < 600 ? double.infinity : 960,
                   ),
                   child: Form(
                     key: _formKey,
