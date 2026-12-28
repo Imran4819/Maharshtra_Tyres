@@ -6,7 +6,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:maharashtra_tyres/services/auth_service.dart';
 import 'package:maharashtra_tyres/services/push_token_service.dart';
-import 'package:maharashtra_tyres/services/reminder_notification_service.dart';
 import 'package:maharashtra_tyres/widgets/app_navigation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -21,6 +20,8 @@ class PushNotificationService {
   Future<bool>? _initializing;
   Map<String, dynamic>? _initialMessageData;
   bool _initialized = false;
+  static const String _notificationsEnabledKey =
+      'reminder_notifications_enabled';
   static const String _loginPermissionPromptedKey =
       'notification_login_permission_prompted';
 
@@ -63,20 +64,79 @@ class PushNotificationService {
     }
   }
 
+  Future<bool> isEnabled() async {
+    final preferences = await SharedPreferences.getInstance();
+    if (preferences.getBool(_notificationsEnabledKey) != true) return false;
+
+    try {
+      final settings = await FirebaseMessaging.instance.getNotificationSettings();
+      final enabled = _permissionGranted(settings.authorizationStatus);
+      if (!enabled) await preferences.setBool(_notificationsEnabledKey, false);
+      return enabled;
+    } catch (error) {
+      debugPrint('Notification permission status could not be read: $error');
+      return false;
+    }
+  }
+
+  Future<bool> setEnabled(bool enabled) async {
+    if (!enabled) {
+      final preferences = await SharedPreferences.getInstance();
+      await preferences.setBool(_notificationsEnabledKey, false);
+      return false;
+    }
+
+    var permissionGranted = false;
+    try {
+      final messaging = FirebaseMessaging.instance;
+      NotificationSettings settings;
+      if (kIsWeb) {
+        // Keep the browser request directly inside the user's button action.
+        settings = await messaging.requestPermission(
+          alert: true,
+          badge: true,
+          sound: true,
+        );
+      } else {
+        settings = await messaging.getNotificationSettings();
+        if (!_permissionGranted(settings.authorizationStatus)) {
+          await messaging.requestPermission(
+            alert: true,
+            badge: true,
+            sound: true,
+          );
+        }
+        settings = await messaging.getNotificationSettings();
+      }
+      permissionGranted = _permissionGranted(settings.authorizationStatus);
+    } catch (error) {
+      debugPrint('Firebase notification permission request failed: $error');
+    }
+
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setBool(_notificationsEnabledKey, permissionGranted);
+    return permissionGranted;
+  }
+
   /// Requests permission after a user enables notifications, then registers
   /// this installation's FCM token with the signed-in user's server account.
   Future<bool> requestPermissionAndRegister() async {
     if (!await initialize()) return false;
 
     try {
-      final settings = await FirebaseMessaging.instance.requestPermission(
-        alert: true,
-        badge: true,
-        sound: true,
-      );
+      final messaging = FirebaseMessaging.instance;
+      var settings = await messaging.getNotificationSettings();
+      if (!_permissionGranted(settings.authorizationStatus)) {
+        await messaging.requestPermission(
+          alert: true,
+          badge: true,
+          sound: true,
+        );
+        settings = await messaging.getNotificationSettings();
+      }
       if (!_permissionGranted(settings.authorizationStatus)) return false;
 
-      final token = await FirebaseMessaging.instance.getToken();
+      final token = await messaging.getToken();
       if (token == null || token.isEmpty) return false;
       await PushTokenService.registerToken(token);
       return true;
@@ -90,16 +150,14 @@ class PushNotificationService {
   /// startup. It does not trigger a permission prompt.
   Future<bool> registerIfEnabled() async {
     if (!_initialized ||
-        !await ReminderNotificationService.instance.isEnabled() ||
+        !await isEnabled() ||
         (await AuthService.getToken()) == null) {
       return false;
     }
 
     try {
-      final settings = await FirebaseMessaging.instance
-          .getNotificationSettings();
-      if (!_permissionGranted(settings.authorizationStatus)) return false;
-      final token = await FirebaseMessaging.instance.getToken();
+      final messaging = FirebaseMessaging.instance;
+      final token = await messaging.getToken();
       if (token == null || token.isEmpty) return false;
       await PushTokenService.registerToken(token);
       return true;
@@ -117,7 +175,7 @@ class PushNotificationService {
   }) async {
     try {
       final preferences = await SharedPreferences.getInstance();
-      if (await ReminderNotificationService.instance.isEnabled()) {
+      if (await isEnabled()) {
         unawaited(registerIfEnabled());
         return;
       }
@@ -126,6 +184,7 @@ class PushNotificationService {
       // Record the attempt even when declined so a denied permission is not
       // repeatedly requested on every login.
       await preferences.setBool(_loginPermissionPromptedKey, true);
+      if (!context.mounted) return;
       final enabled = await _askForNotificationPermission(context);
       if (enabled) unawaited(requestPermissionAndRegister());
     } catch (error) {
@@ -152,7 +211,7 @@ class PushNotificationService {
             ),
             const SizedBox(height: 8),
             Text(
-              'Allow notifications to receive reminders and important updates.',
+              'Allow notifications to receive Firebase messages from Maharashtra Tyres.',
               style: Theme.of(sheetContext).textTheme.bodyMedium,
             ),
             const SizedBox(height: 20),
@@ -169,8 +228,7 @@ class PushNotificationService {
                     // Start the platform permission request from this click.
                     var enabled = false;
                     try {
-                      enabled = await ReminderNotificationService.instance
-                          .setEnabled(true);
+                      enabled = await setEnabled(true);
                     } catch (error) {
                       debugPrint('Notification permission request failed: $error');
                     }
@@ -190,8 +248,7 @@ class PushNotificationService {
   }
 
   Future<void> _registerRefreshedToken(String token) async {
-    if (!await ReminderNotificationService.instance.isEnabled() ||
-        (await AuthService.getToken()) == null) {
+    if (!await isEnabled() || (await AuthService.getToken()) == null) {
       return;
     }
 

@@ -707,7 +707,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return _premiumHeroCard(
       colors: const [Color(0xFF123A3D), Color(0xFF0F5C50), Color(0xFF087F5B)],
       ornament: Icons.inventory_2_rounded,
-      padding: EdgeInsets.all(compact ? 17 : 28),
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 17 : 28,
+        vertical: compact ? 17 : 20,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -790,7 +793,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
     required bool compact,
   }) {
     return Container(
-      padding: EdgeInsets.all(compact ? 10 : 12),
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 10 : 12,
+        vertical: compact ? 8 : 9,
+      ),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(16),
@@ -1043,66 +1049,72 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildMetricGrid(double width) {
-    final contentWidth = width - (width < 768 ? 32 : 60);
-    final columns = contentWidth >= 1000
-        ? 4
-        : contentWidth >= 330
-        ? 2
-        : 1;
-    final tileWidth = (contentWidth - (columns - 1) * 14) / columns;
-    final tileHeight = tileWidth < 200
-        ? 145.0
-        : tileWidth < 300
-        ? 165.0
-        : 180.0;
-    final metrics = <_DashboardMetric>[
-      _DashboardMetric(
-        label: 'Sales this month',
-        value: _currency(_monthSales),
-        detail: '${_monthInvoices.length} invoices',
-        icon: Icons.trending_up_rounded,
-        tint: AppColors.primary,
-        onTap: () => Navigator.pushNamed(context, '/sales'),
-      ),
-      _DashboardMetric(
-        label: 'Customers',
-        value: _customers.length.toString(),
-        detail: 'Customer directory',
-        icon: Icons.people_alt_outlined,
-        tint: const Color(0xFF0E9F6E),
-        onTap: () => Navigator.pushNamed(context, '/customers'),
-      ),
-      _DashboardMetric(
-        label: 'Products',
-        value: _inventory.length.toString(),
-        detail: '$_activeProducts active in stock',
-        icon: Icons.inventory_2_outlined,
-        tint: const Color(0xFF6574CD),
-        onTap: () => Navigator.pushNamed(context, '/inventory'),
-      ),
-      _DashboardMetric(
-        label: 'Low stock',
-        value: _lowStockCount.toString(),
-        detail: _lowStockCount == 0
-            ? 'Stock levels look good'
-            : 'Products need attention',
-        icon: Icons.warning_amber_rounded,
-        tint: _lowStockCount == 0 ? AppColors.primaryAccent : AppColors.warning,
-        onTap: () => Navigator.pushNamed(context, '/inventory'),
-      ),
-    ];
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final contentWidth = constraints.maxWidth;
+        final columns = contentWidth >= 1000
+            ? 4
+            : contentWidth >= 330
+            ? 2
+            : 1;
+        final tileWidth = (contentWidth - (columns - 1) * 14) / columns;
+        final tileHeight = tileWidth < 200
+            ? 145.0
+            : tileWidth < 300
+            ? 165.0
+            : 180.0;
+        final metrics = <_DashboardMetric>[
+          _DashboardMetric(
+            label: 'Sales this month',
+            value: _currency(_monthSales),
+            detail: '${_monthInvoices.length} invoices',
+            icon: Icons.trending_up_rounded,
+            tint: AppColors.primary,
+            onTap: () => Navigator.pushNamed(context, '/sales'),
+          ),
+          _DashboardMetric(
+            label: 'Customers',
+            value: _customers.length.toString(),
+            detail: 'Customer directory',
+            icon: Icons.people_alt_outlined,
+            tint: const Color(0xFF0E9F6E),
+            onTap: () => Navigator.pushNamed(context, '/customers'),
+          ),
+          _DashboardMetric(
+            label: 'Products',
+            value: _inventory.length.toString(),
+            detail: '$_activeProducts active in stock',
+            icon: Icons.inventory_2_outlined,
+            tint: const Color(0xFF6574CD),
+            onTap: () => Navigator.pushNamed(context, '/inventory'),
+          ),
+          _DashboardMetric(
+            label: 'Low stock',
+            value: _lowStockCount.toString(),
+            detail: _lowStockCount == 0
+                ? 'Stock levels look good'
+                : 'Products need attention',
+            icon: Icons.warning_amber_rounded,
+            tint: _lowStockCount == 0
+                ? AppColors.primaryAccent
+                : AppColors.warning,
+            onTap: () => Navigator.pushNamed(context, '/inventory'),
+          ),
+        ];
 
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: metrics.length,
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: columns,
-        crossAxisSpacing: 14,
-        mainAxisSpacing: 14,
-        childAspectRatio: tileWidth / tileHeight,
-      ),
-      itemBuilder: (context, index) => _MetricCard(metric: metrics[index]),
+        return GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: metrics.length,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: columns,
+            crossAxisSpacing: 14,
+            mainAxisSpacing: 14,
+            childAspectRatio: tileWidth / tileHeight,
+          ),
+          itemBuilder: (context, index) => _MetricCard(metric: metrics[index]),
+        );
+      },
     );
   }
 

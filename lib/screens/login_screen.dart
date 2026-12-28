@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:maharashtra_tyres/widgets/auth_desktop_shell.dart';
 import 'package:maharashtra_tyres/services/auth_service.dart';
 import 'package:maharashtra_tyres/services/push_notification_service.dart';
 import 'package:maharashtra_tyres/services/language_service.dart';
@@ -108,74 +109,90 @@ class _LoginScreenState extends State<LoginScreen> {
     final size = MediaQuery.sizeOf(context);
     final isDesktop = size.width >= 600;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final formCard = _buildFormCard(isDark);
 
-    return Scaffold(
-      backgroundColor: isDark ? AppColors.bgDark : AppColors.bgLight,
-      body: Stack(
-        children: [
-          // Background Dark Green Header Banner
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: 240,
-            child: Container(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Color(0xFF073822), Color(0xFF0F5132)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
+    return AuthDesktopShell(
+      desktopForm: formCard,
+      mobileBuilder: (context) => Scaffold(
+        backgroundColor: isDark ? AppColors.bgDark : AppColors.bgLight,
+        body: Stack(
+          children: [
+            // Background Dark Green Header Banner
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: 240,
+              child: Container(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [Color(0xFF073822), Color(0xFF0F5132)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.vertical(
+                    bottom: Radius.circular(36),
+                  ),
                 ),
-                borderRadius: BorderRadius.vertical(
-                  bottom: Radius.circular(36),
-                ),
-              ),
-              child: SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 16, left: 24, right: 24),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            width: 42,
-                            height: 42,
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.15),
-                              shape: BoxShape.circle,
+                child: SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 16, left: 24, right: 24),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              width: 42,
+                              height: 42,
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.15),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.directions_car_filled_rounded,
+                                color: Colors.white,
+                                size: 24,
+                              ),
                             ),
-                            child: const Icon(
-                              Icons.directions_car_filled_rounded,
-                              color: Colors.white,
-                              size: 24,
+                            const SizedBox(width: 12),
+                            Text(
+                              LanguageService.tr('app_title'),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 18,
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 12),
-                          Text(
-                            LanguageService.tr('app_title'),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 18,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
 
-          Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: isDesktop ? 480 : 440),
-                child: Container(
-                  margin: const EdgeInsets.only(top: 60),
+            Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: isDesktop ? 480 : 440),
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 60),
+                    child: formCard,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFormCard(bool isDark) {
+    return Container(
                   padding: const EdgeInsets.all(28),
                   decoration: BoxDecoration(
                     color: isDark
@@ -436,12 +453,6 @@ class _LoginScreenState extends State<LoginScreen> {
                       ],
                     ),
                   ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
+                );
   }
 }

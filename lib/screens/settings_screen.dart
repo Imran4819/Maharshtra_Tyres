@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:maharashtra_tyres/services/auth_service.dart';
 import 'package:maharashtra_tyres/services/language_service.dart';
-import 'package:maharashtra_tyres/services/reminder_notification_service.dart';
 import 'package:maharashtra_tyres/services/push_notification_service.dart';
 import 'package:maharashtra_tyres/theme/app_theme.dart';
 import 'package:maharashtra_tyres/widgets/custom_snackbar.dart';
@@ -36,7 +35,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         prefs.getString('logged_user_identifier') ??
         prefs.getString('saved_identifier') ??
         'admin@maharashtratyres.com';
-    final notificationsEnabled = await ReminderNotificationService.instance
+    final notificationsEnabled = await PushNotificationService.instance
         .isEnabled();
 
     if (mounted) {
@@ -51,9 +50,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _setPushNotifications(bool enabled) async {
     setState(() => _updatingPushNotifications = true);
-    final result = await ReminderNotificationService.instance.setEnabled(
-      enabled,
-    );
+    final result = await PushNotificationService.instance.setEnabled(enabled);
     final pushRegistered = enabled && result
         ? await PushNotificationService.instance.requestPermissionAndRegister()
         : true;
@@ -70,13 +67,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (enabled && !result) {
       showAppSnackBar(
         context,
-        'Allow notifications in your device or browser settings to receive alerts.',
+        'Notifications are still off. Allow them in Android app settings to receive Firebase messages.',
         type: SnackBarType.info,
       );
     } else if (enabled && !pushRegistered) {
       showAppSnackBar(
         context,
-        'Reminder alerts are enabled, but this device could not register for server push notifications.',
+        'Firebase notification permission is on, but this device could not register its push token.',
         type: SnackBarType.info,
       );
     }
@@ -104,7 +101,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   padding: const EdgeInsets.all(20),
                   child: Center(
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 600),
+                      constraints: const BoxConstraints(maxWidth: 1120),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
